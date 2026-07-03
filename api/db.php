@@ -107,8 +107,6 @@ class DB{
         return $tmp;
     }  
 
-
-
     function q($sql){
         return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
