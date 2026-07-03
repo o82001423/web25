@@ -8,7 +8,7 @@
     </div>
     <form action="./api/edit_poster.php" method="post">
     <div style="height:200px;overflow:auto;">
-        <div style="background:white;margin:3px 0;height:100px; display:flex;justify-content:space-between;">
+        <div style="background:white;margin:3px 0;height:100px; display:flex;justify-content:space-between">
             <div style="width:25%">1</div>
             <div style="width:25%">2</div>
             <div style="width:25%">3</div>
