@@ -42,7 +42,6 @@
                 <input class="switch-rank" type="button" value="往上" data-ids="<?= $movie['id']."-".$prev ?>">
                 <input class="switch-rank" type="button" value="往下" data-ids="<?= $movie['id']."-".$next ?>">
                 <button onclick="location.href='?do=edit_movie&id=<?= $movie['id'] ?>'">編輯電影</button>
-                <button onclick="location.href='?do=edit_movie&id=<?= $movie['id'] ?>'">編輯電影</button>
                 <button class="del-movie" data-id="<?= $movie['id'] ?>">刪除電影</button>
             </div>
             <div>
