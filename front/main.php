@@ -92,8 +92,8 @@
                 <?php 
                 foreach($posters as $idx => $poster):
                  ?>
-                <div class='btn'>
-                    <img src="/upload/<?= $poster['img'] ?>" data-ani="<?= $poster['ani'] ?>">
+                <div class="btn">
+                    <img src="upload/<?= $poster['img'] ?>" data-ani="<?= $poster['ani'] ?>">
                    <div><?= $poster['name'] ?></div>
                 </div>
                     <?php  endforeach; ?>
@@ -106,17 +106,21 @@
 
 <script>
 $(" .poster").eq(0).show();
+let autoSlide = setInterval("slider()", 3000);
 
-let autoSlide=setInterval("slider()",3000);
-
-function slider(){
+function slider(index=undefined){
     let now=$(".poster:visible")
     let next
+    if(index==undefined){
     if($(now).index()+1<$(".poster").length){
         next=$(".poster").eq($(now).index()+1)
     }else{
         next=$(".poster").eq(0)
     }
+    }else{
+        next=$(".poster").eq(index)
+    }
+    
     let ani=$(now).data('ani');
     // console.log(ani)
     switch(ani){
@@ -138,29 +142,42 @@ function slider(){
         })
         break;
     }
-}
+     }
 
-let p=0;
-let total=$(".poster").length
-$(".left-btn,.right-btn").on("click",function(){
-    let direction=$(this).attr('class').split("-")[0];
-    console.log(direction)
-
-    switch(direction){
-        case 'left':
-            if(p-1 >=0){
-                p--
-            }
-
-        break;
-        case 'right':
-            if(p+1<=total-4){
-                p++
-            }
-        break;
-        }   
-        $(".btn").animate({right:70*p}); 
+$(".btn").on('click',function(){
+    let index=$(this).index();
+    slider(index);
 })
+
+    let p=0;
+    let total=$(".poster").length
+    $(".left-btn,.right-btn").on("click",function(){
+        let direction = $(this).attr('class').split("-")[0];
+       
+    //-console.log(direction)
+
+        switch(direction){
+            case "left":
+                if(p-1 >=0){
+                    p--
+                }
+            break;
+            case "right":
+                if(p+1<=total-4){
+                    p++
+                }
+            break;
+            }   
+        $(".btn").animate({right:70*p}); 
+            })
+
+    $(".btns").hover(function(){
+         clearInterval(autoSlide);
+    },
+    function(){
+        autoSlide=setInterval("slider()",3000);
+    }
+    )
 </script>
     <style>
     .movie {

@@ -1,89 +1,152 @@
-<h3 class="ct">訂單清單</h3>
-<div>
-    快速刪除:
-    <input type="radio" name="type" id="day" checked>依日期
-    <input type="text" name="day" id="">
-    <input type="radio" name="type" id="movie">依電影
-    <select name="movie" id="">
-        <?php 
-            $movies=$Order->q("SELECT `movie` FROM `orders` group by `movie`");
-            foreach($movies as $movie){
-                echo "<option value='{$movie['movie']}'>";
-                echo $movie['movie'];
-                echo "</option>";
-            }
-        ?>
-    </select>
-    <button onclick="qDel()">刪除</button>
+<style>
+.booking-form{
+    width:450px;
+    margin:20px auto;
+    padding:20px;
+    background:#eee;
+    border:1px solid #ccc;
+    /* border-collapse: collapse; */
+}
+.booking-form tr:nth-child(even){
+    background:#ccc;
+}
+.booking-form td{
+    padding:5px;
+    border:1px solid #ccc;
+}    
+.booking-form td select{
+    width:98%;
+}
+.seats-block {
+    width: 540px;
+    height: 358px;
+    margin: auto;
+    background: url("./icon/03D04.png");
+    box-sizing: border-box;
+    padding: 18px 110px 0 110px;
+    display: flex;
+    flex-wrap: wrap;
+}
+.movie-info {
+    width: 540px;
+    margin: auto;
+    box-sizing: border-box;
+    padding: 10px 100px;
+    background: #ddd;
+}
+.seat{
+    width:64px;
+    height:85px;
+    text-align: center;
+    position:relative;  
+}
+.seat input{
+    position:absolute;
+    right:5px;
+    bottom:5px;
+}
+.none{
+    background:url("./icon/03D02.png") no-repeat center;
+}
+.booked{
+    background:url("./icon/03D03.png") no-repeat center;
+}
+
+</style>
+
+
+<h3 class="ct">線上訂票</h3>
+<div id="BookingForm">
+<table class="booking-form">
+    <tr>
+        <td style="width:60px;">電影:</td>
+        <td>
+            <select name="movie" id="movie"></select>
+        </td>
+    </tr>
+    <tr>
+        <td>日期:</td>
+        <td>
+            <select name="date" id="date"></select>
+        </td>
+    </tr>
+    <tr>
+        <td>場次:</td>
+        <td>
+            <select name="session" id="session"></select>
+        </td>
+    </tr>
+</table>
+<div class="ct">
+    <button class='btn-submit' onclick="booking()">確定</button>
+    <button class='btn-reset' onclick="getMovies()">重置</button>
 </div>
 
-<div style="display:flex;text-align:center;justify-content:space-between;align-items:center">
-    <div style="width:14%">訂單編號</div>
-    <div style="width:14%">電影名稱</div>
-    <div style="width:14%">日期</div>
-    <div style="width:14%">場次時間</div>
-    <div style="width:14%">訂購數量</div>
-    <div style="width:14%">訂購位置</div>
-    <div style="width:14%">操作</div>
 </div>
-<div style="height:400px;overflow:auto">
-<?php 
-$orders=$Order->all(" ORDER BY `no` desc");
-foreach($orders as $order):
 
-?>
-    <div style="display:flex;text-align:center;justify-content:space-between;align-items:center">
-        <div style="width:14%"><?= $order['no'] ?></div>
-        <div style="width:14%"><?= $order['movie'] ?></div>
-        <div style="width:14%"><?= $order['day'] ?></div>
-        <div style="width:14%"><?= $order['session'] ?></div>
-        <div style="width:14%"><?= $order['qt'] ?></div>
-        <div style="width:14%">
-            <?php 
-                $seats=unserialize($order['seats']);
-                foreach($seats as $seat){
-                    echo floor($seat/5)+1 . "排".($seat%5 +1 )."號<br>";
-                }
-              ?>
-        </div>
-        <div style="width:14%">
-            <button onclick="del(<?= $order['id'] ?>)">刪除</button>
-        </div>
-    </div>
-    <hr>
-<?php 
-endforeach;
-?>    
+<div id="Seats" style='display:none'>
+
 </div>
 <script>
-function del(id){
-    let chk=confirm('你確定要刪除這筆訂單資料嗎?');
-    if(chk){
-        $.post("./api/del.php",{id,'table':'Order'},()=>{
-            location.reload();
-        })
-    }
+let movieId=(new URLSearchParams(location.search)).get('id');
+//console.log(movieId);
+getMovies();
+
+$("#movie").on("change",function(){
+    let id=$(this).val(); //取得當前電影選單的電影id
+    getDays(id);
+})
+
+$("#date").on("change",function(){
+    let movie=$("#movie").val();
+    let date=$("#date").val();
+    getSessions(movie,date);
+})
+
+function getMovies(){
+    $.get("./api/get_movies.php",(movies)=>{
+        $("#movie").html(movies)
+        if(movieId!=null){
+            $(`#movie option[value="${movieId}"]`).prop('selected',true)
+        }
+        let id=$("#movie").val()
+        getDays(id)
+    })
+}
+
+function getDays(movie){
+    $.get("./api/get_days.php",{movie},(days)=>{
+        $("#date").html(days)
+        let date=$("#date").val();
+        getSessions(movie,date);
+    })
 
 }
 
-function qDel(){
-    let type=$("input[type='radio']:checked").attr('id');
-    let value;
-    switch(type){
-        case 'day':
-            value=$(`input[name='${type}']`).val();
-        break;
-        case 'movie':
-            value=$(`select[name='${type}']`).val();
-        break;
-    }
-    //console.log(type,value);
-    let chk=confirm('你確定要刪除'+value+"的全部訂單嗎?")
-    if(chk){
-        $.post("./api/qdel.php",{type,value},(res)=>{
-            //console.log(res)
-            location.reload();
-        })
-    }
+function getSessions(movie,date){
+   // console.log(movie,date)
+    $.get("./api/get_sessions.php",{movie,date},(sessions)=>{
+        $("#session").html(sessions);
+    })
+}
+
+function booking(){
+    $("#BookingForm").hide();
+    $.get("./api/get_seats.php",(seats)=>{
+        $("#Seats").html(seats)
+        $(".seats-movie").text($("#movie option:selected").text());
+        $(".seats-date").text($("#date").val());
+        $(".seats-session").text($("#session").val());
+
+
+
+    })
+    $("#Seats").show();
+
+}
+
+function showForm(){
+    $("#BookingForm").show();
+    $("#Seats").hide();
 }
 </script>
