@@ -46,12 +46,11 @@
     bottom: 5px;
 }
 .none{
-    background:url("./icon/03D02.png") no-repeat center;
+    background: url("icon/03D02.png") no-repeat center;
 }
 .booked{
-    background:url("./icon/03D03.png") no-repeat center;
+    background: url("icon/03D03.png") no-repeat center;
 }
-
 </style>
 
 <H3 class="ct">線上訂票</H3>

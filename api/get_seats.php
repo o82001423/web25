@@ -2,7 +2,7 @@
 <?php
     for($i=0;$i<20;$i++):
 ?>
-    <div class="seat">
+    <div class="seat none">
         <?=floor($i/5)+1;?>排<?= ($i%5)+1; ?>號
 
         <input type="checkbox" class='chk' name="num" value="<?= $i; ?>">
