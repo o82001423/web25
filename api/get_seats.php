@@ -1,14 +1,24 @@
+<?php include_once "db.php";
+$orders=$Order->all($_GET);
+$seats=[];
+foreach($orders as $order){
+    $tmp=unserialize($order['seats']);
+    $seats=array_merge($seats,$tmp);
+}
+
+?>
 <div class="seats-block">
 <?php
     for($i=0;$i<20;$i++):
+        $c=in_array($i,$seats)?'booked':'none';
 ?>
-    <div class="seat none">
+    <div class='seat <?= $c;?>'>
         <?=floor($i/5)+1;?>排<?= ($i%5)+1; ?>號
+        <?php if(!in_array($i,$seats)):?>
 
         <input type="checkbox" class='chk' name="num" value="<?= $i; ?>">
+        <?php endif; ?>
     </div>
-
-
 <?php endfor; ?>
 
 </div>
@@ -20,10 +30,10 @@
     <div>你已經勾選<span class='tickets'></span>張票，最多可以購買四張票</div>
     </div>
 
-<div class="ct">
-    <button onclick="showForm()">上一步</button>
-    <button>訂購</button>
-</div>
+    <div class="ct">
+        <button onclick="showForm()">上一步</button>
+        <button onclick="checkout()">訂購</button>
+    </div>
 </div>
 
 <script>
@@ -45,9 +55,23 @@
                seats.splice(index,1)
             break;   
         }
-      
 
         $(".tickets").text(seats.length);
         // console.log(seats);
     })
+
+    function checkout(){
+        let data={
+            'movie':$("#movie option:selected").text(),
+            'day':$("#date").val(),
+          
+            'session':$("#session").val(),
+            'qt':seats.length,
+            'seats':seats
+        }
+        $.post("./api/checkout.php",data,(res)=>{
+                // console.log(res);
+                $("#Seats").html(res);
+        })
+    }
 </script>
